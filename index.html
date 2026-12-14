@@ -39,6 +39,14 @@
     <section id="project-grid" class="grid">
       <!-- Projects will be inserted here by script -->
     </section>
+
+    <div class="section-header">
+      <h2 class="section-title">Merged Pull Requests</h2>
+      <div class="section-divider"></div>
+    </div>
+    <section id="pr-grid" class="grid">
+      <!-- Merged PRs will be inserted here by script -->
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -114,7 +122,35 @@
         .replace(/'/g, '&#39;');
     }
 
+    async function loadPRs() {
+      const grid = document.getElementById('pr-grid');
+      try {
+        const res = await fetch('prs.json', {cache: "no-store"});
+        if (!res.ok) throw new Error('prs.json not found');
+        const cutoff = new Date('2026-01-01T00:00:00Z');
+        const prs = (await res.json())
+          .filter(pr => new Date(pr.mergedAt) >= cutoff)
+          .sort((a, b) => new Date(b.mergedAt) - new Date(a.mergedAt));
+        grid.innerHTML = prs.map(pr => `
+          <article class="card">
+            <div class="card-glow"></div>
+            <h3 class="card-title"><a href="${escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pr.title)}</a></h3>
+            <p class="card-desc">${escapeHtml(pr.repo)} #${escapeHtml(pr.number)} by ${escapeHtml(pr.author)}</p>
+            <div class="card-footer">
+              <p class="card-meta">
+                <a href="${escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer" class="repo-link"><i class="fas fa-code-merge"></i> Merged ${escapeHtml(new Date(pr.mergedAt).toISOString().slice(0, 10))}</a>
+              </p>
+            </div>
+          </article>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = '<p class="error">Could not load prs.json.</p>';
+        console.error(err);
+      }
+    }
+
     loadProjects();
+    loadPRs();
   </script>
 </body>
 </html>
