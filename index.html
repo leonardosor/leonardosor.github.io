@@ -6,109 +6,96 @@
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Leo Cedeno's - Project Portfolio</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <meta name="description" content="Leo Cedeno's projects across AI products, go-to-market strategy, machine learning and data analysis." />
+  <meta name="color-scheme" content="light dark" />
+  <title>Leo Cedeno — Projects</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="animated-bg">
-    <div class="particle"></div>
-    <div class="particle"></div>
-    <div class="particle"></div>
-    <div class="particle"></div>
-    <div class="particle"></div>
+  <div class="container">
+    <header class="topbar">
+      <a href="#" class="monogram">Leo Cedeno<span>.</span></a>
+      <nav class="nav mono">
+        <a href="#work">Work</a>
+        <a href="https://github.com/leonardosor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow mono"><span class="status-dot"></span>Portfolio · <span id="year"></span></p>
+      <h1>Things I've<br><em>built</em> lately.</h1>
+      <p class="lede">AI products, go-to-market tools, machine learning <span>and the occasional game.</span></p>
+    </section>
+
+    <main id="work">
+      <div class="index-head mono">
+        <h2>Selected projects</h2>
+        <span id="project-count"></span>
+      </div>
+      <ol id="project-grid" class="projects">
+        <!-- Projects will be inserted here by script -->
+      </ol>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-cta">More on <a href="https://github.com/leonardosor" target="_blank" rel="noopener noreferrer">GitHub ↗</a></p>
+      <div class="footer-bottom mono">
+        <span>© <span id="year-foot"></span> Leo Cedeno</span>
+        <a href="#">Back to top ↑</a>
+      </div>
+    </footer>
   </div>
-  
-  <header class="site-header">
-    <div class="container">
-      <div class="header-content">
-        <h1 class="gradient-text"><i class="fas fa-chart-line"></i> Leo's Projects</h1>
-        <p class="subtitle"><i class="fas fa-sparkles"></i> A collection of links to my personal projects and demos.</p>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="section-header">
-      <h2 class="section-title">Featured Projects</h2>
-      <div class="section-divider"></div>
-    </div>
-    <section id="project-grid" class="grid">
-      <!-- Projects will be inserted here by script -->
-    </section>
-
-    <div class="section-header">
-      <h2 class="section-title">Merged Pull Requests</h2>
-      <div class="section-divider"></div>
-    </div>
-    <section id="pr-grid" class="grid">
-      <!-- Merged PRs will be inserted here by script -->
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-content">
-        <small>Made with <i class="fas fa-fire heart-beat" style="color: #ff6b6b;"></i> by Leo</small>
-        <div class="social-links">
-          <a href="https://github.com/leonardosor" class="social-link" title="GitHub">
-            <i class="fab fa-github"></i> GitHub
-          </a>
-        </div>
-      </div>
-    </div>
-  </footer>
 
   <script>
+    const year = new Date().getFullYear();
+    document.getElementById('year').textContent = year;
+    document.getElementById('year-foot').textContent = year;
+
     async function loadProjects() {
+      const grid = document.getElementById('project-grid');
       try {
         const res = await fetch('projects.json', {cache: "no-store"});
         if (!res.ok) throw new Error('projects.json not found');
         const projects = await res.json();
-        const VALID_ICON = /^fa-[a-z0-9-]+$/;
-        const VALID_THEME = ['cyan', 'pink', 'gold', 'orange', 'green', 'blue', 'teal', 'violet', 'rose'];
         const themeColors = {
-          cyan: '#00a8cc',
-          pink: '#cc0099',
-          gold: '#c48400',
-          orange: '#f97316',
-          green: '#10b981',
-          blue: '#3b82f6',
-          teal: '#14b8a6',
-          violet: '#a78bfa',
-          rose: '#f472b6'
+          cyan: '#0891b2', pink: '#db2777', gold: '#ca8a04', amber: '#f59e0b',
+          orange: '#ea580c', green: '#059669', blue: '#2563eb', teal: '#0d9488',
+          violet: '#7c3aed', rose: '#e11d48'
         };
         const VALID_COLOR = /^#[0-9a-fA-F]{6}$/;
-        const grid = document.getElementById('project-grid');
-        grid.innerHTML = projects.map(p => {
-          const icon = VALID_ICON.test(p.icon || '') ? p.icon : 'fa-project-diagram';
-          const theme = VALID_THEME.includes(p.theme) ? p.theme : 'cyan';
-          const color = VALID_COLOR.test(p.color || '') ? p.color : themeColors[theme];
-          const imgHtml = p.image
-            ? `<img src="${escapeHtml(p.image)}" alt="" class="card-thumb-img">`
-            : '';
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('project-count').textContent = pad(projects.length) + ' entries';
+
+        grid.innerHTML = projects.map((p, i) => {
+          const color = VALID_COLOR.test(p.color || '') ? p.color : (themeColors[p.theme] || '');
+          // "Name - tagline" titles split into a headline and an italic subhead
+          const [name, ...rest] = String(p.title || '').split(' - ');
+          const tagline = rest.join(' - ').trim();
+          const href = p.url || p.repo || '#';
+          const links = [
+            p.url && ['Live', p.url],
+            p.repo && ['Code', p.repo],
+            p.youtube && ['Video', p.youtube]
+          ].filter(Boolean);
           return `
-          <article class="card">
-            <div class="card-glow"></div>
-            <div class="card-thumbnail card-thumb--${theme}" style="background: linear-gradient(135deg, ${color} 0%, rgba(12, 18, 30, 0.94) 100%);">
-              ${imgHtml}
-              <div class="card-thumb-icon"><i class="fas ${icon}"></i></div>
+          <li class="project" style="${color ? `--c:${color};` : ''}animation-delay:${0.25 + i * 0.07}s">
+            <div class="project-num mono">${pad(i + 1)}</div>
+            <div>
+              <h3 class="project-title"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name.trim())}<span class="arrow">↗</span></a></h3>
+              ${tagline ? `<p class="project-tagline">${escapeHtml(tagline)}</p>` : ''}
             </div>
-            <h3 class="card-title"><a href="${escapeHtml(p.url || p.repo || '#')}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.title)}</a></h3>
-            <p class="card-desc">${escapeHtml(p.description || '')}</p>
-            <div class="card-footer">
-              <p class="card-meta">
-                ${p.repo ? `<a href="${escapeHtml(p.repo)}" target="_blank" rel="noopener noreferrer" class="repo-link"><i class="fab fa-github"></i> Repo</a>` : ''}
-              </p>
-              ${p.tags ? '<div class="tags">' + p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('') + '</div>' : ''}
+            <div class="project-side">
+              <p class="project-desc">${escapeHtml(p.description || '')}</p>
+              ${p.tags ? `<div class="tags">${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+              ${links.length ? `<div class="links mono">${links.map(([label, u]) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join('')}</div>` : ''}
             </div>
-          </article>
-        `}).join('');
+          </li>`;
+        }).join('');
       } catch (err) {
-        document.getElementById('project-grid').innerHTML = '<p class="error">Could not load projects.json — edit or upload the file.</p>';
+        grid.innerHTML = '<li class="error">Could not load projects.json — edit or upload the file.</li>';
         console.error(err);
       }
     }
@@ -122,35 +109,7 @@
         .replace(/'/g, '&#39;');
     }
 
-    async function loadPRs() {
-      const grid = document.getElementById('pr-grid');
-      try {
-        const res = await fetch('prs.json', {cache: "no-store"});
-        if (!res.ok) throw new Error('prs.json not found');
-        const cutoff = new Date('2026-01-01T00:00:00Z');
-        const prs = (await res.json())
-          .filter(pr => new Date(pr.mergedAt) >= cutoff)
-          .sort((a, b) => new Date(b.mergedAt) - new Date(a.mergedAt));
-        grid.innerHTML = prs.map(pr => `
-          <article class="card">
-            <div class="card-glow"></div>
-            <h3 class="card-title"><a href="${escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pr.title)}</a></h3>
-            <p class="card-desc">${escapeHtml(pr.repo)} #${escapeHtml(pr.number)} by ${escapeHtml(pr.author)}</p>
-            <div class="card-footer">
-              <p class="card-meta">
-                <a href="${escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer" class="repo-link"><i class="fas fa-code-merge"></i> Merged ${escapeHtml(new Date(pr.mergedAt).toISOString().slice(0, 10))}</a>
-              </p>
-            </div>
-          </article>
-        `).join('');
-      } catch (err) {
-        grid.innerHTML = '<p class="error">Could not load prs.json.</p>';
-        console.error(err);
-      }
-    }
-
     loadProjects();
-    loadPRs();
   </script>
 </body>
 </html>
